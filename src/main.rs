@@ -31,8 +31,6 @@ fn main() {
                 "{}",
                 tr_args("error: {message}", &[("message", error.message())])
             );
-            eprintln!();
-            eprintln!("{}", usage());
             std::process::exit(error.exit_code());
         }
     }
