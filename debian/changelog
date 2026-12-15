@@ -1,3 +1,9 @@
+patchsplit (1.5.2-1~ubuntu26.04.1) resolute; urgency=medium
+
+  * Optimize Prompt
+
+ -- Oliver <oliver@liuxiaozhen.dev>  Tue, 15 Dec 2026 20:30:48 +0800
+
 patchsplit (1.5.1-1~ubuntu26.04.1) resolute; urgency=medium
 
   * accept a bare --commit flag with the hash before it

@@ -1,5 +1,5 @@
 Name:           patchsplit
-Version:        1.5.1
+Version:        1.5.2
 Release:        1%{?dist}
 
 Summary:        A tool for splitting patch files
@@ -42,6 +42,8 @@ install -Dm644 packaging/patchsplit.1 \
 %{_mandir}/man1/patchsplit.1*
 
 %changelog
+* Tue Dec 15 2026 Oliver Lin <oliver@liuxiaozhen.dev> - 1.5.2-1
+
 * Tue Dec 01 2026 Oliver Lin <oliver@liuxiaozhen.dev> - 1.5.1-1
 
 * Fri Nov 06 2026 Oliver Lin <oliver@liuxiaozhen.dev> - 1.5.0-1
