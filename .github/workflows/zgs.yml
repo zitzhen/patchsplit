@@ -1,0 +1,79 @@
+name: Sync ZGS
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Target repository source (zgs, zss, kss, or all)"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - zgs
+          - zss
+          - kss
+
+permissions: {}
+
+concurrency:
+  group: zgs-${{ github.event.release.tag_name || inputs.source || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  trigger-build:
+    name: Trigger Zitzhen repository build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check configuration
+        env:
+          ZGS_API_KEYS: ${{ secrets.ZGS_API_KEYS }}
+        run: |
+          set -euo pipefail
+          test -n "${ZGS_API_KEYS:-}" || { echo "Secret ZGS_API_KEYS is required" >&2; exit 1; }
+
+      - name: Trigger build on packages-dash
+        env:
+          ZGS_API_KEYS: ${{ secrets.ZGS_API_KEYS }}
+          TARGET_SOURCE: ${{ inputs.source || 'all' }}
+          PACKAGE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          response_file=$(mktemp)
+          trap 'rm -f "$response_file"' EXIT
+
+          payload=$(jq -nc \
+            --arg source "$TARGET_SOURCE" \
+            --arg package "$PACKAGE_URL" \
+            '{source: $source, package: $package}')
+
+          http_code=$(curl -sS -o "$response_file" -w '%{http_code}' \
+            -X POST https://dash.zitzhen.cn/api/v1/builds \
+            -H "Authorization: Bearer ${ZGS_API_KEYS}" \
+            -H "Content-Type: application/json" \
+            -d "$payload")
+
+          echo "HTTP status: $http_code"
+          cat "$response_file"
+          echo
+
+          case "$http_code" in
+            200|201|202)
+              echo "Build request accepted by packages-dash."
+              ;;
+            409)
+              echo "Build is already in progress or queued." >&2
+              exit 1
+              ;;
+            429)
+              echo "Hourly build quota exceeded on packages-dash." >&2
+              exit 1
+              ;;
+            *)
+              echo "Unexpected response from packages-dash (HTTP $http_code)." >&2
+              exit 1
+              ;;
+          esac
